@@ -1,0 +1,26 @@
+<!doctype html>
+<!-- La Marcha — © 2026 Rodney del Valle. Todos los derechos reservados. Se permite jugar; no copiar, imitar ni redistribuir sin permiso escrito. Ver LICENCIA.md -->
+<html lang="es-CL"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>La Marcha</title><meta name="robots" content="noindex,nofollow,noai,noimageai"><meta name="referrer" content="no-referrer"><meta name="copyright" content="© 2026 Rodney del Valle. Todos los derechos reservados."><link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='8' fill='%23ffd43b'/><path d='M7 20h5l10 5V7l-10 5H7z' fill='%23262a33'/></svg>">
+<style id="previo">body{margin:0;min-height:100vh;display:grid;place-items:center;background:#ffd43b;color:#262a33;font:700 18px/1.45 system-ui,sans-serif;text-align:center}#p{padding:24px;max-width:460px}h1{font-size:clamp(40px,9vw,76px);line-height:1;margin:0 0 18px;font-weight:900}.b{height:16px;border-radius:9px;background:#fff;overflow:hidden}.b i{display:block;height:100%;width:0;background:#e5484d}button{font:inherit;border:0;border-radius:14px;padding:10px 20px;background:#e5484d;color:#fff;cursor:pointer}</style></head>
+<body><div id="p"><h1>LA MARCHA</h1><div class="b"><i></i></div><p id="m">Bajando el juego…</p></div>
+<script type="module">
+const $ = s => document.querySelector(s), di = t => { $('#m').textContent = t; }, fin = t => { $('.b').remove(); di(t); };
+const lee = () => { try { return localStorage.lamarcha_llave || ''; } catch { return ''; } }, de = location.hash.slice(1), clave = de || lee();
+const b64 = s => Uint8Array.from(atob(s.replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0));
+addEventListener('hashchange', () => location.reload());
+const juega = async () => {
+  if (!/^[\w-]{22}$/.test(clave)) return fin('Este juego es privado. Ábrelo con el enlace completo que te dio su autor.');
+  let k; try { k = await crypto.subtle.importKey('raw', b64(clave), 'AES-GCM', false, ['decrypt']); } catch { return fin('Ese enlace no está completo. Pídeselo de nuevo a su autor.'); }
+  let r; try { r = await fetch('juego-a4616a5f38.bin'); if (!r.ok) throw 0; } catch { return fin('No se pudo bajar el juego. Revisa tu conexión y recarga la página.'); }
+  const tot = +r.headers.get('content-length') || 7e6, tr = [], l = r.body.getReader(); let n = 0; for (;;) { const { done, value } = await l.read(); if (done) break; tr.push(value); n += value.length; $('.b i').style.width = Math.min(100, n / tot * 100) + '%'; }
+  const c = new Uint8Array(await new Blob(tr).arrayBuffer()); let z; try { z = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: c.subarray(0, 12) }, k, c.subarray(12)); } catch { try { delete localStorage.lamarcha_llave; } catch {} return fin('Este enlace ya no sirve. Pídele uno nuevo a su autor.'); }
+  try { localStorage.lamarcha_llave = clave; } catch {}
+  const a = new Uint8Array(await new Response(new Blob([z]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer()), h = new DataView(a.buffer).getUint32(0, true), tx = new TextDecoder(), ind = JSON.parse(tx.decode(a.subarray(4, 4 + h))), q = f => a.subarray(4 + h + ind[f][0], 4 + h + ind[f][0] + ind[f][1]);
+  const T = { js: 'text/javascript', webp: 'image/webp', json: 'application/json' }, url = f => URL.createObjectURL(new Blob([q(f)], { type: T[f.split('.').pop()] || 'application/octet-stream' }));
+  window.LM = {}; for (const f in ind) if (f.includes('/')) window.LM[f] = url(f);
+  const e = document.createElement('style'); e.textContent = tx.decode(q('css')); $('#previo').remove(); document.head.append(e); document.body.dataset.estado = 'carga'; document.body.innerHTML = tx.decode(q('cuerpo'));
+  await import(url('js'));
+};
+if (matchMedia('(any-pointer:fine)').matches) juega();
+else { di('Se juega en un computador, con teclado y mouse.'); const s = document.createElement('button'); s.textContent = 'Abrir igual'; s.onclick = () => { s.remove(); di('Bajando el juego…'); juega(); }; $('#p').append(s); }
+</script><noscript>Este juego necesita JavaScript.</noscript></body></html>
