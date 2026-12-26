@@ -23,6 +23,7 @@ Esta licencia no cambia los derechos que dan las siguientes:
 | `fuentes/titan.woff2` | Rodrigo Fuenzalida | SIL OFL 1.1 (`fuentes/OFL_titan.txt`) |
 | `fuentes/montserrat.woff2` | The Montserrat Project Authors | SIL OFL 1.1 (`fuentes/OFL_montserrat.txt`) |
 | Datos del plano en `datos/mapa.json` y `datos/choque.bin` | © colaboradores de OpenStreetMap | ODbL 1.0 (https://www.openstreetmap.org/copyright) |
+| Relieve con que se calculó `datos/cordillera.bin` | SRTM y GMTED2010, cortesía del U.S. Geological Survey; ETOPO1, NOAA. Distribuido en Terrain Tiles (Mapzen) | Dominio público |
 
 ## English summary
 © 2026 Rodney del Valle. All rights reserved. You may play the game and show gameplay with credit. Copying, modifying,
