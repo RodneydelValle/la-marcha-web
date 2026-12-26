@@ -11,7 +11,7 @@ addEventListener('hashchange', () => location.reload());
 const juega = async () => {
   if (!/^[\w-]{22}$/.test(clave)) return fin('Este juego es privado. Ábrelo con el enlace completo que te dio su autor.');
   let k; try { k = await crypto.subtle.importKey('raw', b64(clave), 'AES-GCM', false, ['decrypt']); } catch { return fin('Ese enlace no está completo. Pídeselo de nuevo a su autor.'); }
-  let r; try { r = await fetch('juego-6df2404646.bin'); if (!r.ok) throw 0; } catch { return fin('No se pudo bajar el juego. Revisa tu conexión y recarga la página.'); }
+  let r; try { r = await fetch('juego-cce427ce38.bin'); if (!r.ok) throw 0; } catch { return fin('No se pudo bajar el juego. Revisa tu conexión y recarga la página.'); }
   const tot = +r.headers.get('content-length') || 7e6, tr = [], l = r.body.getReader(); let n = 0; for (;;) { const { done, value } = await l.read(); if (done) break; tr.push(value); n += value.length; $('.b i').style.width = Math.min(100, n / tot * 100) + '%'; }
   const c = new Uint8Array(await new Blob(tr).arrayBuffer()); let z; try { z = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: c.subarray(0, 12) }, k, c.subarray(12)); } catch { try { delete localStorage.lamarcha_llave; } catch {} return fin('Este enlace ya no sirve. Pídele uno nuevo a su autor.'); }
   try { localStorage.lamarcha_llave = clave; } catch {}
